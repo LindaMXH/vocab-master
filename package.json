@@ -1,0 +1,9 @@
+{
+  "name": "vocabpro",
+  "version": "1.0.0",
+  "description": "职场英语词汇学习应用",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve ."
+  }
+}

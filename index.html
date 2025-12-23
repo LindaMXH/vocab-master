@@ -1,0 +1,3046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocabPro - 职场英语词汇能力评估系统</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f5f5f5;
+      --text-primary: #1a1a2e;
+      --text-secondary: #4a4a68;
+      --text-muted: #8888a0;
+      --border: #e8e8ef;
+      --accent: #2563eb;
+      --accent-light: #dbeafe;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --error: #dc2626;
+      --error-light: #fee2e2;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-lg: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .card-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-lg {
+      padding: 16px 32px;
+      font-size: 1rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Welcome Screen */
+    .welcome-screen {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .welcome-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--accent-light);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+    }
+
+    .welcome-icon svg {
+      width: 40px;
+      height: 40px;
+      stroke: var(--accent);
+    }
+
+    .welcome-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .welcome-desc {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto 32px;
+    }
+
+    .welcome-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 40px 0;
+      text-align: left;
+    }
+
+    .feature-item {
+      padding: 20px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+    }
+
+    .feature-item h4 {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .feature-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Assessment */
+    .assessment-progress {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Question Card */
+    .question-card {
+      text-align: center;
+    }
+
+    .question-type {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .question-word {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-family: 'Georgia', serif;
+    }
+
+    .question-phonetic {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 32px;
+    }
+
+    .question-context {
+      background: var(--bg-tertiary);
+      padding: 20px 24px;
+      border-radius: 10px;
+      margin-bottom: 32px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    .question-context .highlight {
+      background: var(--warning-light);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .question-prompt {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-light);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Yes/No Buttons */
+    .yesno-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .yesno-btn {
+      padding: 20px 48px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .yesno-btn.yes:hover {
+      border-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .yesno-btn.no:hover {
+      border-color: var(--error);
+      background: var(--error-light);
+    }
+
+    /* Result Screen */
+    .result-card {
+      text-align: center;
+    }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .result-range {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .result-band {
+      display: inline-block;
+      padding: 8px 20px;
+      background: var(--accent-light);
+      border-radius: 20px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 32px 0;
+      text-align: center;
+    }
+
+    .breakdown-item {
+      padding: 20px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+    }
+
+    .breakdown-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .breakdown-value {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .capability-section {
+      margin-top: 32px;
+      text-align: left;
+    }
+
+    .capability-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .capability-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .capability-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+    }
+
+    .capability-name {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .capability-level {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .capability-bar {
+      width: 100px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .capability-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+
+    .capability-fill.high { background: var(--success); }
+    .capability-fill.medium { background: var(--warning); }
+    .capability-fill.low { background: var(--error); }
+
+    /* Dashboard */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--bg-tertiary);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Learning Module */
+    .learning-word {
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .word-display {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-family: 'Georgia', serif;
+    }
+
+    .word-phonetic {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .word-meaning {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .word-examples {
+      text-align: left;
+      background: var(--bg-tertiary);
+      padding: 24px;
+      border-radius: 10px;
+      margin-bottom: 32px;
+    }
+
+    .example-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .word-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Challenge Mode */
+    .challenge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .challenge-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .challenge-badge {
+      padding: 6px 12px;
+      background: var(--warning-light);
+      color: var(--warning);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .challenge-score {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .feedback-card {
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+
+    .feedback-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .feedback-content {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .feedback-action {
+      margin-top: 16px;
+    }
+
+    /* Word Lists */
+    .word-list {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .word-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .word-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .word-list-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .word-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .word-text {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .word-def {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .word-status {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .word-status.stable {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .word-status.learning {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .word-status.weak {
+      background: var(--error-light);
+      color: var(--error);
+    }
+
+    /* Sections */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 16px;
+      }
+
+      .welcome-features {
+        grid-template-columns: 1fr;
+      }
+
+      .result-breakdown,
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .nav-tabs {
+        display: none;
+      }
+
+      .question-word,
+      .word-display {
+        font-size: 2rem;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Timer */
+    .timer {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      stroke: var(--border);
+      margin-bottom: 16px;
+    }
+
+    /* Audio Button */
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent-light);
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+
+    .audio-btn:hover {
+      background: var(--accent);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .audio-btn:active {
+      transform: scale(0.95);
+    }
+
+    .audio-btn.playing {
+      background: var(--accent);
+      color: white;
+      animation: pulse 1s infinite;
+    }
+
+    .audio-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .audio-btn-sm {
+      width: 28px;
+      height: 28px;
+      margin-left: 8px;
+    }
+
+    .audio-btn-sm svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Word with audio inline */
+    .word-with-audio {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Example with audio */
+    .example-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .example-item:last-child {
+      border-bottom: none;
+    }
+
+    .example-text {
+      flex: 1;
+    }
+
+    .example-item .word-highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .example-audio {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Word Image */
+    .word-image-container {
+      margin: 24px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-tertiary);
+    }
+
+    .word-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.3s;
+    }
+
+    .word-image.loading {
+      opacity: 0.5;
+    }
+
+    .word-image-caption {
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg-tertiary);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Example with Image */
+    .example-with-image {
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .example-image {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .example-content {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .example-content .example-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .example-content .word-highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Image loading placeholder */
+    .image-placeholder {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--border) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .image-placeholder svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    /* Small image for assessment */
+    .question-image {
+      width: 100%;
+      max-width: 400px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin: 16px auto;
+      display: block;
+    }
+
+    /* User Management Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      padding: 24px 24px 0;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .modal-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-footer {
+      padding: 0 24px 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    /* User List */
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .user-card:hover {
+      border-color: var(--accent);
+    }
+
+    .user-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .user-avatar.color-1 { background: #6366f1; }
+    .user-avatar.color-2 { background: #8b5cf6; }
+    .user-avatar.color-3 { background: #ec4899; }
+    .user-avatar.color-4 { background: #f97316; }
+    .user-avatar.color-5 { background: #22c55e; }
+    .user-avatar.color-6 { background: #06b6d4; }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .user-stats {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .user-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .user-action-btn {
+      padding: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .user-action-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--error);
+    }
+
+    .user-action-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Create User Form */
+    .create-user-form {
+      display: none;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .create-user-form.active {
+      display: block;
+    }
+
+    .form-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .avatar-picker {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.1);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    /* Current User Badge */
+    .current-user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .current-user-badge:hover {
+      background: var(--border);
+    }
+
+    .current-user-badge .user-avatar {
+      width: 28px;
+      height: 28px;
+      font-size: 0.85rem;
+    }
+
+    .current-user-badge .user-name {
+      font-size: 0.9rem;
+      margin-bottom: 0;
+    }
+
+    /* Settings Section */
+    .settings-group {
+      margin-bottom: 24px;
+    }
+
+    .settings-group-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .settings-item-info h4 {
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .settings-item-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .settings-item .btn {
+      padding: 8px 16px;
+      font-size: 0.85rem;
+    }
+
+    /* Data size indicator */
+    .data-size {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- User Selection Modal -->
+  <div class="modal-overlay hidden" id="userModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">选择用户</h2>
+        <p class="modal-subtitle">选择已有用户或创建新用户</p>
+      </div>
+      <div class="modal-body">
+        <div class="user-list" id="userList">
+          <!-- Users will be rendered here -->
+        </div>
+        <button class="btn btn-secondary" style="width: 100%;" onclick="toggleCreateUserForm()">
+          + 创建新用户
+        </button>
+        <div class="create-user-form" id="createUserForm">
+          <div class="form-title">创建新用户</div>
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted);">选择头像颜色</label>
+            <div class="avatar-picker" id="avatarPicker">
+              <div class="avatar-option selected color-1" data-color="1" onclick="selectAvatarColor(1)">A</div>
+              <div class="avatar-option color-2" data-color="2" onclick="selectAvatarColor(2)">A</div>
+              <div class="avatar-option color-3" data-color="3" onclick="selectAvatarColor(3)">A</div>
+              <div class="avatar-option color-4" data-color="4" onclick="selectAvatarColor(4)">A</div>
+              <div class="avatar-option color-5" data-color="5" onclick="selectAvatarColor(5)">A</div>
+              <div class="avatar-option color-6" data-color="6" onclick="selectAvatarColor(6)">A</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted);">用户名</label>
+            <input type="text" id="newUserName" placeholder="输入用户名" maxlength="20" style="width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 0.95rem;">
+          </div>
+          <button class="btn btn-primary" style="width: 100%; margin-top: 16px;" onclick="createNewUser()">创建用户</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">Vocab<span>Pro</span></div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-section="home">首页</button>
+        <button class="nav-tab" data-section="learn">学习</button>
+        <button class="nav-tab" data-section="challenge">挑战</button>
+        <button class="nav-tab" data-section="dashboard">进展</button>
+        <button class="nav-tab" data-section="wordbank">词库</button>
+        <button class="nav-tab" data-section="settings">设置</button>
+      </nav>
+      <div class="current-user-badge" id="currentUserBadge" onclick="showUserModal()">
+        <div class="user-avatar color-1" id="currentUserAvatar">?</div>
+        <span class="user-name" id="currentUserName">选择用户</span>
+      </div>
+    </header>
+
+    <!-- Home / Welcome Section -->
+    <section class="section active" id="section-home">
+      <div class="card">
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h1 class="welcome-title">5分钟词汇体检</h1>
+          <p class="welcome-desc">精准定位你的职场英语词汇水平，获取个性化学习路径</p>
+          <button class="btn btn-primary btn-lg" onclick="startAssessment()">开始评估</button>
+
+          <div class="welcome-features">
+            <div class="feature-item">
+              <h4>精准定位</h4>
+              <p>自适应算法，快速锁定你的真实水平</p>
+            </div>
+            <div class="feature-item">
+              <h4>职场导向</h4>
+              <p>基于雅思词库，聚焦商务场景</p>
+            </div>
+            <div class="feature-item">
+              <h4>无压力测试</h4>
+              <p>这不是考试，而是能力校准</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assessment Area -->
+        <div id="assessmentArea" style="display: none;">
+          <div class="assessment-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="assessmentProgress" style="width: 0%"></div>
+            </div>
+            <span class="progress-text" id="progressText">0 / 20</span>
+          </div>
+          <div id="questionContainer"></div>
+        </div>
+
+        <!-- Result Area -->
+        <div id="resultArea" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- Learn Section -->
+    <section class="section" id="section-learn">
+      <div class="card" id="learnCard">
+        <div class="empty-state" id="learnEmpty">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <p>请先完成词汇评估以开启个性化学习</p>
+          <button class="btn btn-primary" style="margin-top: 16px" onclick="switchSection('home')">去评估</button>
+        </div>
+        <div id="learnContent" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- Challenge Section -->
+    <section class="section" id="section-challenge">
+      <div class="card" id="challengeCard">
+        <div id="challengeIntro">
+          <div class="card-header">
+            <h2 class="card-title">阶梯挑战</h2>
+            <p class="card-subtitle">通过挑战检验学习成果，每次10题，通过率目标60-75%</p>
+          </div>
+          <div class="result-breakdown" style="margin-bottom: 24px;">
+            <div class="breakdown-item">
+              <div class="breakdown-label">当前等级</div>
+              <div class="breakdown-value" id="challengeLevel">Level 1</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">已完成挑战</div>
+              <div class="breakdown-value" id="challengeCount">0</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">平均正确率</div>
+              <div class="breakdown-value" id="challengeAccuracy">-</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" onclick="startChallenge()" style="width: 100%;">开始挑战</button>
+        </div>
+        <div id="challengeArea" style="display: none;"></div>
+        <div id="challengeResult" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section class="section" id="section-dashboard">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">学习进展</h2>
+          <p class="card-subtitle">追踪你的词汇能力变化</p>
+        </div>
+        <div class="stats-grid" id="dashboardStats">
+          <div class="stat-card">
+            <div class="stat-value" id="statVocab">-</div>
+            <div class="stat-label">词汇量估算</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statLearned">0</div>
+            <div class="stat-label">已学习</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statMastered">0</div>
+            <div class="stat-label">已掌握</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statStreak">0</div>
+            <div class="stat-label">连续天数</div>
+          </div>
+        </div>
+
+        <div class="capability-section">
+          <h3 class="capability-title">职场能力分布</h3>
+          <div class="capability-grid" id="capabilityGrid">
+            <div class="capability-item">
+              <span class="capability-name">邮件阅读理解</span>
+              <div class="capability-level">
+                <div class="capability-bar">
+                  <div class="capability-fill high" id="capEmail" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="capability-item">
+              <span class="capability-name">会议表达能力</span>
+              <div class="capability-level">
+                <div class="capability-bar">
+                  <div class="capability-fill medium" id="capMeeting" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="capability-item">
+              <span class="capability-name">报告撰写精度</span>
+              <div class="capability-level">
+                <div class="capability-bar">
+                  <div class="capability-fill low" id="capReport" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="capability-item">
+              <span class="capability-name">词汇运用精度</span>
+              <div class="capability-level">
+                <div class="capability-bar">
+                  <div class="capability-fill medium" id="capPrecision" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Word Bank Section -->
+    <section class="section" id="section-wordbank">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">词汇库</h2>
+          <p class="card-subtitle">管理你的学习词汇</p>
+        </div>
+        <div class="word-list" id="wordList">
+          <div class="empty-state">
+            <p>暂无学习记录</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Section -->
+    <section class="section" id="section-settings">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">设置</h2>
+          <p class="card-subtitle">管理账户和数据</p>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">当前用户</div>
+          <div class="settings-item">
+            <div class="settings-item-info" style="display: flex; align-items: center; gap: 16px;">
+              <div class="user-avatar color-1" id="settingsUserAvatar">?</div>
+              <div>
+                <h4 id="settingsUserName">未选择用户</h4>
+                <p id="settingsUserStats">-</p>
+              </div>
+            </div>
+            <button class="btn btn-secondary" onclick="showUserModal()">切换用户</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">数据管理</div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <h4>导出学习数据</h4>
+              <p>将当前用户的学习记录导出为 JSON 文件</p>
+            </div>
+            <button class="btn btn-secondary" onclick="exportUserData()">导出</button>
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <h4>导入学习数据</h4>
+              <p>从 JSON 文件恢复学习记录</p>
+            </div>
+            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">导入</button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importUserData(event)">
+          </div>
+          <div class="settings-item">
+            <div class="settings-item-info">
+              <h4>重置当前用户数据</h4>
+              <p>清除当前用户的所有学习记录</p>
+            </div>
+            <button class="btn btn-secondary" style="color: var(--error);" onclick="resetCurrentUserData()">重置</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-group-title">所有用户</div>
+          <div id="settingsUserList">
+            <!-- User list will be rendered here -->
+          </div>
+        </div>
+
+        <div class="data-size" id="dataSize">本地存储使用量：计算中...</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ==================== AUDIO / SPEECH SYNTHESIS ====================
+    const AudioManager = {
+      synth: window.speechSynthesis,
+      currentUtterance: null,
+      preferredVoice: null,
+
+      init() {
+        // Wait for voices to load
+        if (this.synth.onvoiceschanged !== undefined) {
+          this.synth.onvoiceschanged = () => this.loadVoices();
+        }
+        this.loadVoices();
+      },
+
+      loadVoices() {
+        const voices = this.synth.getVoices();
+        // Prefer English voices (US or UK)
+        this.preferredVoice = voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+                              voices.find(v => v.lang === 'en-US') ||
+                              voices.find(v => v.lang === 'en-GB') ||
+                              voices.find(v => v.lang.startsWith('en')) ||
+                              voices[0];
+      },
+
+      speak(text, onEnd = null) {
+        // Cancel any ongoing speech
+        this.stop();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = this.preferredVoice;
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+
+        utterance.onend = () => {
+          this.currentUtterance = null;
+          document.querySelectorAll('.audio-btn.playing').forEach(btn => btn.classList.remove('playing'));
+          if (onEnd) onEnd();
+        };
+
+        utterance.onerror = () => {
+          this.currentUtterance = null;
+          document.querySelectorAll('.audio-btn.playing').forEach(btn => btn.classList.remove('playing'));
+        };
+
+        this.currentUtterance = utterance;
+        this.synth.speak(utterance);
+      },
+
+      stop() {
+        this.synth.cancel();
+        this.currentUtterance = null;
+        document.querySelectorAll('.audio-btn.playing').forEach(btn => btn.classList.remove('playing'));
+      },
+
+      isPlaying() {
+        return this.synth.speaking;
+      }
+    };
+
+    // Initialize audio manager
+    AudioManager.init();
+
+    // Audio button HTML helper
+    function getAudioButton(text, size = 'normal') {
+      const sizeClass = size === 'small' ? 'audio-btn-sm' : '';
+      const escapedText = text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return `<button class="audio-btn ${sizeClass}" onclick="playAudio('${escapedText}', this)" title="播放发音">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+      </button>`;
+    }
+
+    // Play audio function (called from onclick)
+    function playAudio(text, buttonElement) {
+      if (AudioManager.isPlaying()) {
+        AudioManager.stop();
+        return;
+      }
+
+      if (buttonElement) {
+        buttonElement.classList.add('playing');
+      }
+
+      AudioManager.speak(text, () => {
+        if (buttonElement) {
+          buttonElement.classList.remove('playing');
+        }
+      });
+    }
+
+    // ==================== IMAGE UTILITIES ====================
+    const ImageManager = {
+      // Map words to relevant image search keywords for better visual context
+      wordImageMap: {
+        'accomplish': 'success achievement',
+        'adequate': 'balance resources',
+        'approach': 'strategy planning',
+        'assess': 'analysis evaluation',
+        'assume': 'thinking decision',
+        'benefit': 'growth positive',
+        'circumstances': 'situation context',
+        'conclude': 'meeting ending',
+        'conduct': 'research study',
+        'consequence': 'result outcome',
+        'acquisition': 'business merger',
+        'adjacent': 'office building',
+        'advocate': 'support teamwork',
+        'allocate': 'budget planning',
+        'ambiguous': 'confusion unclear',
+        'anticipate': 'future planning',
+        'coherent': 'organized structure',
+        'comprehensive': 'complete overview',
+        'concurrent': 'parallel multitask',
+        'constitute': 'composition team',
+        'albeit': 'contrast balance',
+        'arbitrary': 'random decision',
+        'compelling': 'persuasion presentation',
+        'confer': 'discussion meeting',
+        'contemplate': 'thinking reflection',
+        'deteriorate': 'decline decrease',
+        'discrepancy': 'difference comparison',
+        'elicit': 'response feedback',
+        'empirical': 'data research',
+        'facilitate': 'help collaboration',
+        'ubiquitous': 'everywhere technology',
+        'pragmatic': 'practical solution',
+        'unprecedented': 'innovation breakthrough',
+        'nuance': 'detail subtle',
+        'leverage': 'advantage business',
+        'mitigate': 'reduce risk',
+        'proliferate': 'growth expansion',
+        'substantiate': 'evidence proof',
+        'synergy': 'teamwork collaboration',
+        'viable': 'feasible solution'
+      },
+
+      // Scene keywords for example sentences
+      sceneKeywords: {
+        'quarter': 'business office',
+        'goals': 'target success',
+        'team': 'teamwork collaboration',
+        'project': 'project management',
+        'budget': 'finance money',
+        'meeting': 'business meeting',
+        'report': 'document office',
+        'policy': 'corporate rules',
+        'employees': 'workplace team',
+        'strategy': 'planning business',
+        'growth': 'chart increase',
+        'performance': 'evaluation review',
+        'deadline': 'time clock',
+        'investigation': 'research analysis',
+        'survey': 'questionnaire data',
+        'data': 'analytics chart',
+        'resources': 'management allocation',
+        'contract': 'agreement document',
+        'merger': 'business handshake',
+        'diversity': 'people team',
+        'technology': 'innovation digital',
+        'market': 'business finance',
+        'risk': 'analysis caution',
+        'solution': 'idea lightbulb'
+      },
+
+      // Get image URL for a word
+      getWordImage(word, width = 400, height = 200) {
+        const keyword = this.wordImageMap[word.toLowerCase()] || 'business office';
+        const seed = word.toLowerCase().replace(/[^a-z]/g, '');
+        return `https://picsum.photos/seed/${seed}/${width}/${height}`;
+      },
+
+      // Get image URL for a sentence based on keywords
+      getSentenceImage(sentence, index = 0, width = 400, height = 140) {
+        let bestKeyword = 'business';
+        const lowerSentence = sentence.toLowerCase();
+
+        for (const [keyword, imageSearch] of Object.entries(this.sceneKeywords)) {
+          if (lowerSentence.includes(keyword)) {
+            bestKeyword = imageSearch.split(' ')[0];
+            break;
+          }
+        }
+
+        // Use sentence hash for consistent but varied images
+        const hash = sentence.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0);
+        const seed = Math.abs(hash) + index;
+        return `https://picsum.photos/seed/${seed}/${width}/${height}`;
+      },
+
+      // Preload image
+      preloadImage(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(url);
+          img.onerror = () => reject(new Error('Image load failed'));
+          img.src = url;
+        });
+      }
+    };
+
+    // Generate word image HTML
+    function getWordImageHTML(word, showCaption = true) {
+      const imageUrl = ImageManager.getWordImage(word);
+      return `
+        <div class="word-image-container">
+          <img src="${imageUrl}" alt="${word}" class="word-image"
+               onerror="this.style.display='none'"
+               onload="this.classList.remove('loading')">
+          ${showCaption ? `<div class="word-image-caption">Visual context for "${word}"</div>` : ''}
+        </div>
+      `;
+    }
+
+    // Generate example with image HTML
+    function getExampleWithImageHTML(example, word, index) {
+      const imageUrl = ImageManager.getSentenceImage(example, index);
+      const highlightedExample = example.replace(
+        new RegExp(word, 'gi'),
+        `<span class="word-highlight">${word}</span>`
+      );
+      return `
+        <div class="example-with-image">
+          <img src="${imageUrl}" alt="Example context" class="example-image"
+               onerror="this.style.display='none'">
+          <div class="example-content">
+            <span class="example-text">${highlightedExample}</span>
+            <span class="example-audio">${getAudioButton(example, 'small')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== VOCABULARY DATABASE ====================
+    const VOCABULARY = {
+      // Band 5-5.5 (Basic Professional)
+      band5: [
+        { word: 'accomplish', phonetic: '/əˈkɒmplɪʃ/', meaning: '完成，实现', pos: 'v.', examples: ['We accomplished all our goals this quarter.', 'The team accomplished the project ahead of schedule.'] },
+        { word: 'adequate', phonetic: '/ˈædɪkwət/', meaning: '足够的，适当的', pos: 'adj.', examples: ['The budget is adequate for our needs.', 'We need adequate time to prepare.'] },
+        { word: 'approach', phonetic: '/əˈprəʊtʃ/', meaning: '方法；接近', pos: 'n./v.', examples: ['We need a different approach to this problem.', 'The deadline is approaching fast.'] },
+        { word: 'assess', phonetic: '/əˈses/', meaning: '评估，评价', pos: 'v.', examples: ['We need to assess the risks before proceeding.', 'The manager will assess your performance.'] },
+        { word: 'assume', phonetic: '/əˈsjuːm/', meaning: '假设；承担', pos: 'v.', examples: ['Don\'t assume everyone agrees with you.', 'She assumed responsibility for the project.'] },
+        { word: 'benefit', phonetic: '/ˈbenɪfɪt/', meaning: '利益，好处', pos: 'n./v.', examples: ['The new policy will benefit all employees.', 'What are the benefits of this approach?'] },
+        { word: 'circumstances', phonetic: '/ˈsɜːkəmstənsɪz/', meaning: '情况，环境', pos: 'n.', examples: ['Under the circumstances, we had no choice.', 'Economic circumstances have changed.'] },
+        { word: 'conclude', phonetic: '/kənˈkluːd/', meaning: '结束；得出结论', pos: 'v.', examples: ['We concluded the meeting at 5pm.', 'What can we conclude from this data?'] },
+        { word: 'conduct', phonetic: '/kənˈdʌkt/', meaning: '进行，实施', pos: 'v.', examples: ['We will conduct a thorough investigation.', 'The survey was conducted last month.'] },
+        { word: 'consequence', phonetic: '/ˈkɒnsɪkwəns/', meaning: '结果，后果', pos: 'n.', examples: ['Consider the consequences before deciding.', 'As a consequence, profits fell.'] },
+      ],
+      // Band 6-6.5 (Intermediate Professional)
+      band6: [
+        { word: 'acquisition', phonetic: '/ˌækwɪˈzɪʃn/', meaning: '收购；获得', pos: 'n.', examples: ['The acquisition was completed last week.', 'Language acquisition takes time.'] },
+        { word: 'adjacent', phonetic: '/əˈdʒeɪsnt/', meaning: '邻近的', pos: 'adj.', examples: ['The office is adjacent to the conference room.', 'Our building is adjacent to the park.'] },
+        { word: 'advocate', phonetic: '/ˈædvəkeɪt/', meaning: '提倡；支持者', pos: 'v./n.', examples: ['She advocates for workplace diversity.', 'He is a strong advocate of change.'] },
+        { word: 'allocate', phonetic: '/ˈæləkeɪt/', meaning: '分配，分派', pos: 'v.', examples: ['We need to allocate resources efficiently.', 'The budget was allocated to different departments.'] },
+        { word: 'ambiguous', phonetic: '/æmˈbɪɡjuəs/', meaning: '模糊的，含糊的', pos: 'adj.', examples: ['The contract language is ambiguous.', 'His response was deliberately ambiguous.'] },
+        { word: 'anticipate', phonetic: '/ænˈtɪsɪpeɪt/', meaning: '预期，预料', pos: 'v.', examples: ['We anticipate strong growth next year.', 'I didn\'t anticipate this problem.'] },
+        { word: 'coherent', phonetic: '/kəʊˈhɪərənt/', meaning: '连贯的，一致的', pos: 'adj.', examples: ['We need a more coherent strategy.', 'The report was well-organized and coherent.'] },
+        { word: 'comprehensive', phonetic: '/ˌkɒmprɪˈhensɪv/', meaning: '全面的，综合的', pos: 'adj.', examples: ['We conducted a comprehensive review.', 'This is a comprehensive guide to the system.'] },
+        { word: 'concurrent', phonetic: '/kənˈkʌrənt/', meaning: '同时发生的', pos: 'adj.', examples: ['Several concurrent projects are underway.', 'The events were concurrent with our launch.'] },
+        { word: 'constitute', phonetic: '/ˈkɒnstɪtjuːt/', meaning: '构成，组成', pos: 'v.', examples: ['Women constitute 40% of our workforce.', 'This constitutes a breach of contract.'] },
+      ],
+      // Band 7-7.5 (Advanced Professional)
+      band7: [
+        { word: 'albeit', phonetic: '/ɔːlˈbiːɪt/', meaning: '尽管，虽然', pos: 'conj.', examples: ['The results, albeit preliminary, are promising.', 'He accepted, albeit reluctantly.'] },
+        { word: 'arbitrary', phonetic: '/ˈɑːbɪtrəri/', meaning: '任意的，武断的', pos: 'adj.', examples: ['The decision seemed arbitrary.', 'We can\'t make arbitrary changes to the policy.'] },
+        { word: 'compelling', phonetic: '/kəmˈpelɪŋ/', meaning: '令人信服的', pos: 'adj.', examples: ['She made a compelling argument.', 'The evidence is compelling.'] },
+        { word: 'confer', phonetic: '/kənˈfɜː/', meaning: '商议；授予', pos: 'v.', examples: ['Let me confer with my colleagues first.', 'The title was conferred upon him.'] },
+        { word: 'contemplate', phonetic: '/ˈkɒntəmpleɪt/', meaning: '考虑，沉思', pos: 'v.', examples: ['We are contemplating a merger.', 'Have you contemplated the consequences?'] },
+        { word: 'deteriorate', phonetic: '/dɪˈtɪəriəreɪt/', meaning: '恶化，变坏', pos: 'v.', examples: ['Relations between the parties deteriorated.', 'The situation began to deteriorate rapidly.'] },
+        { word: 'discrepancy', phonetic: '/dɪˈskrepənsi/', meaning: '差异，不一致', pos: 'n.', examples: ['There\'s a discrepancy in the figures.', 'The discrepancy needs to be investigated.'] },
+        { word: 'elicit', phonetic: '/ɪˈlɪsɪt/', meaning: '引出，得出', pos: 'v.', examples: ['The survey elicited interesting responses.', 'His comments elicited strong reactions.'] },
+        { word: 'empirical', phonetic: '/ɪmˈpɪrɪkl/', meaning: '经验的，实证的', pos: 'adj.', examples: ['We need empirical evidence to support this.', 'The claim lacks empirical basis.'] },
+        { word: 'facilitate', phonetic: '/fəˈsɪlɪteɪt/', meaning: '促进，使便利', pos: 'v.', examples: ['Technology facilitates communication.', 'She facilitated the discussion effectively.'] },
+      ],
+      // Band 8+ (Expert Professional)
+      band8: [
+        { word: 'ubiquitous', phonetic: '/juːˈbɪkwɪtəs/', meaning: '无处不在的', pos: 'adj.', examples: ['Smartphones have become ubiquitous.', 'The brand has a ubiquitous presence.'] },
+        { word: 'pragmatic', phonetic: '/præɡˈmætɪk/', meaning: '务实的，实用的', pos: 'adj.', examples: ['We need a more pragmatic approach.', 'She\'s known for her pragmatic leadership.'] },
+        { word: 'unprecedented', phonetic: '/ʌnˈpresɪdentɪd/', meaning: '史无前例的', pos: 'adj.', examples: ['We face unprecedented challenges.', 'The growth was unprecedented.'] },
+        { word: 'nuance', phonetic: '/ˈnjuːɑːns/', meaning: '细微差别', pos: 'n.', examples: ['He understands the nuances of the market.', 'The nuances were lost in translation.'] },
+        { word: 'leverage', phonetic: '/ˈliːvərɪdʒ/', meaning: '利用；杠杆', pos: 'v./n.', examples: ['We can leverage our existing relationships.', 'The company has significant leverage.'] },
+        { word: 'mitigate', phonetic: '/ˈmɪtɪɡeɪt/', meaning: '减轻，缓和', pos: 'v.', examples: ['We need to mitigate these risks.', 'Steps were taken to mitigate the impact.'] },
+        { word: 'proliferate', phonetic: '/prəˈlɪfəreɪt/', meaning: '激增，扩散', pos: 'v.', examples: ['Startups have proliferated in this sector.', 'Fake news proliferates online.'] },
+        { word: 'substantiate', phonetic: '/səbˈstænʃieɪt/', meaning: '证实，证明', pos: 'v.', examples: ['Can you substantiate your claims?', 'The evidence substantiates our theory.'] },
+        { word: 'synergy', phonetic: '/ˈsɪnədʒi/', meaning: '协同效应', pos: 'n.', examples: ['The merger created significant synergies.', 'We need to find synergies between teams.'] },
+        { word: 'viable', phonetic: '/ˈvaɪəbl/', meaning: '可行的，切实可行的', pos: 'adj.', examples: ['Is this a viable option?', 'We need a commercially viable solution.'] },
+      ]
+    };
+
+    // Confusing word pairs for advanced testing
+    const CONFUSING_PAIRS = [
+      { words: ['affect', 'effect'], meanings: ['影响(v.)', '效果(n.)/实现(v.)'], context: 'The change will ___ our budget.' },
+      { words: ['principle', 'principal'], meanings: ['原则', '主要的/校长'], context: 'The ___ reason for the delay was funding.' },
+      { words: ['complement', 'compliment'], meanings: ['补充', '赞美'], context: 'The new feature will ___ our existing services.' },
+      { words: ['discrete', 'discreet'], meanings: ['分离的', '谨慎的'], context: 'Please be ___ about this matter.' },
+      { words: ['elicit', 'illicit'], meanings: ['引出', '非法的'], context: 'The survey aimed to ___ honest feedback.' },
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    const STATE = {
+      currentUserId: null,
+      user: null,
+      assessment: {
+        currentIndex: 0,
+        questions: [],
+        answers: [],
+        difficulty: 6,
+        score: 0
+      },
+      learning: {
+        currentWord: null,
+        queue: [],
+        reviewed: []
+      },
+      challenge: {
+        active: false,
+        questions: [],
+        currentIndex: 0,
+        score: 0
+      }
+    };
+
+    // ==================== MULTI-USER MANAGEMENT ====================
+    const UserManager = {
+      USERS_KEY: 'vocabpro_users',
+      CURRENT_USER_KEY: 'vocabpro_current_user',
+
+      // Get all users
+      getAllUsers() {
+        const users = localStorage.getItem(this.USERS_KEY);
+        return users ? JSON.parse(users) : [];
+      },
+
+      // Save all users
+      saveAllUsers(users) {
+        localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+      },
+
+      // Get current user ID
+      getCurrentUserId() {
+        return localStorage.getItem(this.CURRENT_USER_KEY);
+      },
+
+      // Set current user ID
+      setCurrentUserId(userId) {
+        localStorage.setItem(this.CURRENT_USER_KEY, userId);
+      },
+
+      // Create new user
+      createUser(name, avatarColor) {
+        const users = this.getAllUsers();
+        const userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        const newUser = {
+          id: userId,
+          name: name,
+          avatarColor: avatarColor,
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        this.saveAllUsers(users);
+
+        // Initialize empty user data
+        this.saveUserData(userId, {
+          assessed: false,
+          assessmentDate: null,
+          vocabEstimate: null,
+          vocabRange: null,
+          band: null,
+          accuracy: null,
+          capabilities: null,
+          wordsLearned: [],
+          wordsMastered: [],
+          wordsWeak: [],
+          challengesCompleted: 0,
+          challengeAccuracy: [],
+          streak: 0,
+          lastActive: new Date().toISOString()
+        });
+
+        return userId;
+      },
+
+      // Delete user
+      deleteUser(userId) {
+        let users = this.getAllUsers();
+        users = users.filter(u => u.id !== userId);
+        this.saveAllUsers(users);
+        localStorage.removeItem(`vocabpro_data_${userId}`);
+
+        // If deleting current user, clear current user
+        if (this.getCurrentUserId() === userId) {
+          localStorage.removeItem(this.CURRENT_USER_KEY);
+          STATE.currentUserId = null;
+          STATE.user = null;
+        }
+      },
+
+      // Get user info (metadata)
+      getUserInfo(userId) {
+        const users = this.getAllUsers();
+        return users.find(u => u.id === userId);
+      },
+
+      // Get user learning data
+      getUserData(userId) {
+        const data = localStorage.getItem(`vocabpro_data_${userId}`);
+        return data ? JSON.parse(data) : null;
+      },
+
+      // Save user learning data
+      saveUserData(userId, data) {
+        localStorage.setItem(`vocabpro_data_${userId}`, JSON.stringify(data));
+      },
+
+      // Export user data
+      exportData(userId) {
+        const userInfo = this.getUserInfo(userId);
+        const userData = this.getUserData(userId);
+        return {
+          version: '1.0',
+          exportDate: new Date().toISOString(),
+          userInfo: userInfo,
+          learningData: userData
+        };
+      },
+
+      // Import user data
+      importData(data) {
+        if (!data.userInfo || !data.learningData) {
+          throw new Error('Invalid data format');
+        }
+
+        // Create new user ID to avoid conflicts
+        const newUserId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        const userInfo = {
+          ...data.userInfo,
+          id: newUserId,
+          name: data.userInfo.name + ' (导入)',
+          createdAt: new Date().toISOString()
+        };
+
+        const users = this.getAllUsers();
+        users.push(userInfo);
+        this.saveAllUsers(users);
+        this.saveUserData(newUserId, data.learningData);
+
+        return newUserId;
+      },
+
+      // Calculate storage size
+      getStorageSize() {
+        let total = 0;
+        for (let key in localStorage) {
+          if (key.startsWith('vocabpro')) {
+            total += localStorage.getItem(key).length * 2; // UTF-16
+          }
+        }
+        return total;
+      }
+    };
+
+    // ==================== USER UI FUNCTIONS ====================
+    let selectedAvatarColor = 1;
+
+    function showUserModal() {
+      renderUserList();
+      document.getElementById('userModal').classList.remove('hidden');
+    }
+
+    function hideUserModal() {
+      document.getElementById('userModal').classList.add('hidden');
+      document.getElementById('createUserForm').classList.remove('active');
+    }
+
+    function toggleCreateUserForm() {
+      document.getElementById('createUserForm').classList.toggle('active');
+    }
+
+    function selectAvatarColor(color) {
+      selectedAvatarColor = color;
+      document.querySelectorAll('.avatar-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (parseInt(opt.dataset.color) === color) {
+          opt.classList.add('selected');
+        }
+      });
+      // Update preview
+      document.querySelectorAll('.avatar-option').forEach(opt => {
+        const initial = document.getElementById('newUserName').value.charAt(0).toUpperCase() || 'A';
+        opt.textContent = initial;
+      });
+    }
+
+    function createNewUser() {
+      const nameInput = document.getElementById('newUserName');
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        alert('请输入用户名');
+        return;
+      }
+
+      const userId = UserManager.createUser(name, selectedAvatarColor);
+      switchToUser(userId);
+      hideUserModal();
+      nameInput.value = '';
+    }
+
+    function switchToUser(userId) {
+      UserManager.setCurrentUserId(userId);
+      STATE.currentUserId = userId;
+      STATE.user = UserManager.getUserData(userId);
+
+      updateCurrentUserBadge();
+      updateUI();
+      updateSettingsPage();
+
+      // Reset temporary state
+      STATE.assessment = { currentIndex: 0, questions: [], answers: [], difficulty: 6, score: 0 };
+      STATE.learning = { currentWord: null, queue: [], reviewed: [] };
+      STATE.challenge = { active: false, questions: [], currentIndex: 0, score: 0 };
+    }
+
+    function deleteUser(userId, event) {
+      event.stopPropagation();
+      const userInfo = UserManager.getUserInfo(userId);
+      if (confirm(`确定要删除用户 "${userInfo.name}" 吗？所有学习数据将被清除。`)) {
+        UserManager.deleteUser(userId);
+        renderUserList();
+        updateCurrentUserBadge();
+        updateSettingsPage();
+        if (!STATE.currentUserId) {
+          showUserModal();
+        }
+      }
+    }
+
+    function renderUserList() {
+      const users = UserManager.getAllUsers();
+      const userListEl = document.getElementById('userList');
+
+      if (users.length === 0) {
+        userListEl.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">暂无用户，请创建新用户</p>';
+        return;
+      }
+
+      userListEl.innerHTML = users.map(user => {
+        const userData = UserManager.getUserData(user.id);
+        const isSelected = user.id === STATE.currentUserId;
+        const stats = userData?.assessed
+          ? `词汇量 ${userData.vocabEstimate || '-'} | 已学 ${userData.wordsLearned?.length || 0} 词`
+          : '尚未评估';
+
+        return `
+          <div class="user-card ${isSelected ? 'selected' : ''}" onclick="switchToUser('${user.id}'); hideUserModal();">
+            <div class="user-avatar color-${user.avatarColor}">${user.name.charAt(0).toUpperCase()}</div>
+            <div class="user-info">
+              <div class="user-name">${user.name}</div>
+              <div class="user-stats">${stats}</div>
+            </div>
+            <div class="user-actions">
+              <button class="user-action-btn" onclick="deleteUser('${user.id}', event)" title="删除用户">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCurrentUserBadge() {
+      const avatarEl = document.getElementById('currentUserAvatar');
+      const nameEl = document.getElementById('currentUserName');
+
+      if (STATE.currentUserId) {
+        const userInfo = UserManager.getUserInfo(STATE.currentUserId);
+        if (userInfo) {
+          avatarEl.className = `user-avatar color-${userInfo.avatarColor}`;
+          avatarEl.textContent = userInfo.name.charAt(0).toUpperCase();
+          nameEl.textContent = userInfo.name;
+          return;
+        }
+      }
+
+      avatarEl.className = 'user-avatar color-1';
+      avatarEl.textContent = '?';
+      nameEl.textContent = '选择用户';
+    }
+
+    // ==================== SETTINGS PAGE ====================
+    function updateSettingsPage() {
+      const avatarEl = document.getElementById('settingsUserAvatar');
+      const nameEl = document.getElementById('settingsUserName');
+      const statsEl = document.getElementById('settingsUserStats');
+
+      if (STATE.currentUserId && STATE.user) {
+        const userInfo = UserManager.getUserInfo(STATE.currentUserId);
+        avatarEl.className = `user-avatar color-${userInfo.avatarColor}`;
+        avatarEl.textContent = userInfo.name.charAt(0).toUpperCase();
+        nameEl.textContent = userInfo.name;
+
+        if (STATE.user.assessed) {
+          statsEl.textContent = `词汇量 ${STATE.user.vocabEstimate} | 已学 ${STATE.user.wordsLearned?.length || 0} 词 | 已掌握 ${STATE.user.wordsMastered?.length || 0} 词`;
+        } else {
+          statsEl.textContent = '尚未完成词汇评估';
+        }
+      } else {
+        avatarEl.className = 'user-avatar color-1';
+        avatarEl.textContent = '?';
+        nameEl.textContent = '未选择用户';
+        statsEl.textContent = '-';
+      }
+
+      // Render all users in settings
+      renderSettingsUserList();
+
+      // Update storage size
+      const size = UserManager.getStorageSize();
+      const sizeKB = (size / 1024).toFixed(2);
+      document.getElementById('dataSize').textContent = `本地存储使用量：${sizeKB} KB`;
+    }
+
+    function renderSettingsUserList() {
+      const users = UserManager.getAllUsers();
+      const container = document.getElementById('settingsUserList');
+
+      if (users.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">暂无用户</p>';
+        return;
+      }
+
+      container.innerHTML = users.map(user => {
+        const userData = UserManager.getUserData(user.id);
+        const isCurrent = user.id === STATE.currentUserId;
+
+        return `
+          <div class="settings-item">
+            <div class="settings-item-info" style="display: flex; align-items: center; gap: 12px;">
+              <div class="user-avatar color-${user.avatarColor}" style="width: 36px; height: 36px; font-size: 0.9rem;">${user.name.charAt(0).toUpperCase()}</div>
+              <div>
+                <h4>${user.name} ${isCurrent ? '<span style="color: var(--accent);">(当前)</span>' : ''}</h4>
+                <p>${userData?.assessed ? `已学 ${userData.wordsLearned?.length || 0} 词` : '未评估'}</p>
+              </div>
+            </div>
+            ${!isCurrent ? `<button class="btn btn-secondary" onclick="switchToUser('${user.id}'); updateSettingsPage();">切换</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== DATA IMPORT/EXPORT ====================
+    function exportUserData() {
+      if (!STATE.currentUserId) {
+        alert('请先选择用户');
+        return;
+      }
+
+      const data = UserManager.exportData(STATE.currentUserId);
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vocabpro_${data.userInfo.name}_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    function importUserData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          const newUserId = UserManager.importData(data);
+          alert('导入成功！已创建新用户。');
+          switchToUser(newUserId);
+          updateSettingsPage();
+        } catch (error) {
+          alert('导入失败：' + error.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetCurrentUserData() {
+      if (!STATE.currentUserId) {
+        alert('请先选择用户');
+        return;
+      }
+
+      if (confirm('确定要重置当前用户的所有学习数据吗？此操作不可撤销。')) {
+        UserManager.saveUserData(STATE.currentUserId, {
+          assessed: false,
+          assessmentDate: null,
+          vocabEstimate: null,
+          vocabRange: null,
+          band: null,
+          accuracy: null,
+          capabilities: null,
+          wordsLearned: [],
+          wordsMastered: [],
+          wordsWeak: [],
+          challengesCompleted: 0,
+          challengeAccuracy: [],
+          streak: 0,
+          lastActive: new Date().toISOString()
+        });
+        STATE.user = UserManager.getUserData(STATE.currentUserId);
+        updateUI();
+        updateSettingsPage();
+        alert('数据已重置');
+      }
+    }
+
+    // ==================== COMPATIBILITY FUNCTIONS ====================
+    // Load user data (now uses current user)
+    function loadUserData() {
+      const currentUserId = UserManager.getCurrentUserId();
+
+      if (currentUserId) {
+        const userInfo = UserManager.getUserInfo(currentUserId);
+        if (userInfo) {
+          STATE.currentUserId = currentUserId;
+          STATE.user = UserManager.getUserData(currentUserId);
+          updateCurrentUserBadge();
+          updateUI();
+          return;
+        }
+      }
+
+      // No user selected, show modal
+      const users = UserManager.getAllUsers();
+      if (users.length === 0) {
+        // First time, show modal to create user
+        setTimeout(() => showUserModal(), 500);
+      } else {
+        // Has users but none selected
+        setTimeout(() => showUserModal(), 500);
+      }
+    }
+
+    // Save user data to localStorage (now uses current user)
+    function saveUserData() {
+      if (STATE.currentUserId && STATE.user) {
+        UserManager.saveUserData(STATE.currentUserId, STATE.user);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const section = tab.dataset.section;
+        switchSection(section);
+      });
+    });
+
+    function switchSection(sectionId) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+
+      document.querySelector(`[data-section="${sectionId}"]`)?.classList.add('active');
+      document.getElementById(`section-${sectionId}`).classList.add('active');
+
+      if (sectionId === 'learn' && STATE.user?.assessed) {
+        initLearning();
+      }
+      if (sectionId === 'dashboard') {
+        updateDashboard();
+      }
+      if (sectionId === 'wordbank') {
+        updateWordBank();
+      }
+      if (sectionId === 'settings') {
+        updateSettingsPage();
+      }
+    }
+
+    // ==================== ASSESSMENT MODULE ====================
+    function startAssessment() {
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('assessmentArea').style.display = 'block';
+
+      STATE.assessment = {
+        currentIndex: 0,
+        questions: generateAssessmentQuestions(),
+        answers: [],
+        difficulty: 6,
+        score: 0
+      };
+
+      showAssessmentQuestion();
+    }
+
+    function generateAssessmentQuestions() {
+      const questions = [];
+      const allWords = [
+        ...VOCABULARY.band5.map(w => ({ ...w, band: 5 })),
+        ...VOCABULARY.band6.map(w => ({ ...w, band: 6 })),
+        ...VOCABULARY.band7.map(w => ({ ...w, band: 7 })),
+        ...VOCABULARY.band8.map(w => ({ ...w, band: 8 }))
+      ];
+
+      // Shuffle and pick 20 questions with mixed types
+      const shuffled = allWords.sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < 20; i++) {
+        const word = shuffled[i % shuffled.length];
+        const type = i % 3; // Rotate through question types
+
+        if (type === 0) {
+          // Recognition (Yes/No)
+          questions.push({
+            type: 'recognition',
+            word: word.word,
+            phonetic: word.phonetic,
+            meaning: word.meaning,
+            band: word.band,
+            prompt: '你认识这个单词吗？'
+          });
+        } else if (type === 1) {
+          // Context choice
+          const options = generateOptions(word, allWords);
+          questions.push({
+            type: 'context',
+            word: word.word,
+            context: word.examples[0].replace(new RegExp(word.word, 'gi'), '______'),
+            options: options,
+            correct: word.meaning,
+            band: word.band,
+            prompt: '根据语境选择正确含义'
+          });
+        } else {
+          // Meaning to word
+          const wordOptions = generateWordOptions(word, allWords);
+          questions.push({
+            type: 'reverse',
+            meaning: word.meaning,
+            options: wordOptions,
+            correct: word.word,
+            band: word.band,
+            prompt: '选择对应的英文单词'
+          });
+        }
+      }
+
+      return questions;
+    }
+
+    function generateOptions(targetWord, allWords) {
+      const options = [targetWord.meaning];
+      const others = allWords.filter(w => w.word !== targetWord.word);
+      while (options.length < 4) {
+        const random = others[Math.floor(Math.random() * others.length)];
+        if (!options.includes(random.meaning)) {
+          options.push(random.meaning);
+        }
+      }
+      return options.sort(() => Math.random() - 0.5);
+    }
+
+    function generateWordOptions(targetWord, allWords) {
+      const options = [targetWord.word];
+      const others = allWords.filter(w => w.word !== targetWord.word);
+      while (options.length < 4) {
+        const random = others[Math.floor(Math.random() * others.length)];
+        if (!options.includes(random.word)) {
+          options.push(random.word);
+        }
+      }
+      return options.sort(() => Math.random() - 0.5);
+    }
+
+    function showAssessmentQuestion() {
+      const q = STATE.assessment.questions[STATE.assessment.currentIndex];
+      const container = document.getElementById('questionContainer');
+      const progress = ((STATE.assessment.currentIndex + 1) / STATE.assessment.questions.length) * 100;
+
+      document.getElementById('assessmentProgress').style.width = `${progress}%`;
+      document.getElementById('progressText').textContent = `${STATE.assessment.currentIndex + 1} / ${STATE.assessment.questions.length}`;
+
+      let html = `<div class="question-card fade-in">`;
+      html += `<div class="question-type">${getQuestionTypeLabel(q.type)}</div>`;
+
+      if (q.type === 'recognition') {
+        const imageUrl = ImageManager.getWordImage(q.word, 400, 160);
+        html += `
+          <div class="word-with-audio">
+            <span class="question-word">${q.word}</span>
+            ${getAudioButton(q.word)}
+          </div>
+          <div class="question-phonetic">${q.phonetic}</div>
+          <img src="${imageUrl}" alt="${q.word}" class="question-image" onerror="this.style.display='none'">
+          <div class="question-prompt">${q.prompt}</div>
+          <div class="yesno-buttons">
+            <button class="yesno-btn yes" onclick="answerRecognition(true)">认识</button>
+            <button class="yesno-btn no" onclick="answerRecognition(false)">不认识</button>
+          </div>
+        `;
+      } else if (q.type === 'context') {
+        const sentenceImageUrl = ImageManager.getSentenceImage(q.context.replace('______', q.word), 0, 400, 140);
+        html += `
+          <div class="word-with-audio">
+            <span class="question-word">${q.word}</span>
+            ${getAudioButton(q.word)}
+          </div>
+          <img src="${sentenceImageUrl}" alt="Context" class="question-image" onerror="this.style.display='none'">
+          <div class="question-context">
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <span style="flex: 1;">${q.context}</span>
+              ${getAudioButton(q.context.replace('______', q.word), 'small')}
+            </div>
+          </div>
+          <div class="question-prompt">${q.prompt}</div>
+          <div class="options-grid">
+            ${q.options.map(opt => `<button class="option-btn" onclick="answerContext('${opt}')">${opt}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'reverse') {
+        html += `
+          <div class="question-word" style="font-family: inherit; font-size: 1.5rem;">${q.meaning}</div>
+          <div class="question-prompt">${q.prompt}</div>
+          <div class="options-grid">
+            ${q.options.map(opt => `<button class="option-btn" onclick="answerReverse('${opt}')">${opt}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function getQuestionTypeLabel(type) {
+      const labels = {
+        'recognition': '词汇识别',
+        'context': '语境理解',
+        'reverse': '中译英'
+      };
+      return labels[type] || type;
+    }
+
+    function answerRecognition(knows) {
+      const q = STATE.assessment.questions[STATE.assessment.currentIndex];
+      STATE.assessment.answers.push({ question: q, answer: knows, correct: knows });
+      if (knows) STATE.assessment.score += q.band;
+      nextAssessmentQuestion();
+    }
+
+    function answerContext(selected) {
+      const q = STATE.assessment.questions[STATE.assessment.currentIndex];
+      const correct = selected === q.correct;
+      STATE.assessment.answers.push({ question: q, answer: selected, correct });
+      if (correct) STATE.assessment.score += q.band;
+
+      // Visual feedback
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.correct) btn.classList.add('correct');
+        if (btn.textContent === selected && !correct) btn.classList.add('wrong');
+      });
+
+      setTimeout(nextAssessmentQuestion, 800);
+    }
+
+    function answerReverse(selected) {
+      const q = STATE.assessment.questions[STATE.assessment.currentIndex];
+      const correct = selected === q.correct;
+      STATE.assessment.answers.push({ question: q, answer: selected, correct });
+      if (correct) STATE.assessment.score += q.band;
+
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.correct) btn.classList.add('correct');
+        if (btn.textContent === selected && !correct) btn.classList.add('wrong');
+      });
+
+      setTimeout(nextAssessmentQuestion, 800);
+    }
+
+    function nextAssessmentQuestion() {
+      STATE.assessment.currentIndex++;
+      if (STATE.assessment.currentIndex >= STATE.assessment.questions.length) {
+        showAssessmentResult();
+      } else {
+        showAssessmentQuestion();
+      }
+    }
+
+    function showAssessmentResult() {
+      document.getElementById('assessmentArea').style.display = 'none';
+      document.getElementById('resultArea').style.display = 'block';
+
+      const correctCount = STATE.assessment.answers.filter(a => a.correct).length;
+      const accuracy = correctCount / STATE.assessment.answers.length;
+
+      // Calculate estimated vocabulary
+      let vocabEstimate, vocabRange, band;
+      if (accuracy >= 0.85) {
+        vocabEstimate = 7500;
+        vocabRange = '7000-8000';
+        band = '7.5-8.0';
+      } else if (accuracy >= 0.7) {
+        vocabEstimate = 6000;
+        vocabRange = '5500-6500';
+        band = '6.5-7.0';
+      } else if (accuracy >= 0.5) {
+        vocabEstimate = 4500;
+        vocabRange = '4000-5000';
+        band = '5.5-6.0';
+      } else {
+        vocabEstimate = 3000;
+        vocabRange = '2500-3500';
+        band = '5.0-5.5';
+      }
+
+      // Calculate capabilities
+      const capabilities = {
+        email: Math.min(95, accuracy * 100 + 10),
+        meeting: Math.min(90, accuracy * 95),
+        report: Math.min(85, accuracy * 90 - 5),
+        precision: Math.min(80, accuracy * 85)
+      };
+
+      // Save user data
+      STATE.user = {
+        assessed: true,
+        assessmentDate: new Date().toISOString(),
+        vocabEstimate,
+        vocabRange,
+        band,
+        accuracy: Math.round(accuracy * 100),
+        capabilities,
+        wordsLearned: [],
+        wordsMastered: [],
+        wordsWeak: [],
+        challengesCompleted: 0,
+        challengeAccuracy: [],
+        streak: 0,
+        lastActive: new Date().toISOString()
+      };
+      saveUserData();
+
+      // Display result
+      const resultArea = document.getElementById('resultArea');
+      resultArea.innerHTML = `
+        <div class="result-card fade-in">
+          <div class="card-header" style="text-align: center;">
+            <h2 class="card-title">评估完成</h2>
+            <p class="card-subtitle">你的职场英语词汇水平分析</p>
+          </div>
+
+          <div class="result-score">${vocabEstimate.toLocaleString()}</div>
+          <div class="result-range">词汇量估算区间: ${vocabRange}</div>
+          <div class="result-band">雅思词汇对标: Band ${band}</div>
+
+          <div class="result-breakdown">
+            <div class="breakdown-item">
+              <div class="breakdown-label">答题正确率</div>
+              <div class="breakdown-value">${Math.round(accuracy * 100)}%</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">完成题数</div>
+              <div class="breakdown-value">${STATE.assessment.questions.length}</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">评估时长</div>
+              <div class="breakdown-value">~5分钟</div>
+            </div>
+          </div>
+
+          <div class="capability-section">
+            <h3 class="capability-title">职场应用能力评估</h3>
+            <div class="capability-grid">
+              <div class="capability-item">
+                <span class="capability-name">邮件阅读理解</span>
+                <div class="capability-level">
+                  <div class="capability-bar">
+                    <div class="capability-fill ${getCapabilityClass(capabilities.email)}" style="width: ${capabilities.email}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="capability-item">
+                <span class="capability-name">会议表达能力</span>
+                <div class="capability-level">
+                  <div class="capability-bar">
+                    <div class="capability-fill ${getCapabilityClass(capabilities.meeting)}" style="width: ${capabilities.meeting}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="capability-item">
+                <span class="capability-name">报告撰写精度</span>
+                <div class="capability-level">
+                  <div class="capability-bar">
+                    <div class="capability-fill ${getCapabilityClass(capabilities.report)}" style="width: ${capabilities.report}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="capability-item">
+                <span class="capability-name">词汇运用精度</span>
+                <div class="capability-level">
+                  <div class="capability-bar">
+                    <div class="capability-fill ${getCapabilityClass(capabilities.precision)}" style="width: ${capabilities.precision}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 32px; text-align: center;">
+            <button class="btn btn-primary btn-lg" onclick="startLearningFromResult()">开始个性化学习</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getCapabilityClass(value) {
+      if (value >= 70) return 'high';
+      if (value >= 50) return 'medium';
+      return 'low';
+    }
+
+    function startLearningFromResult() {
+      switchSection('learn');
+    }
+
+    // ==================== LEARNING MODULE ====================
+    function initLearning() {
+      if (!STATE.user?.assessed) return;
+
+      document.getElementById('learnEmpty').style.display = 'none';
+      document.getElementById('learnContent').style.display = 'block';
+
+      // Generate learning queue based on user level
+      const targetBand = STATE.user.band.includes('7') ? 'band7' :
+                         STATE.user.band.includes('6') ? 'band6' : 'band5';
+
+      const words = [...VOCABULARY[targetBand]];
+      STATE.learning.queue = words.filter(w => !STATE.user.wordsMastered.includes(w.word));
+      STATE.learning.currentWord = STATE.learning.queue[0];
+
+      showLearningWord();
+    }
+
+    function showLearningWord() {
+      const word = STATE.learning.currentWord;
+      if (!word) {
+        document.getElementById('learnContent').innerHTML = `
+          <div class="empty-state">
+            <p>恭喜！当前等级词汇已全部掌握</p>
+            <button class="btn btn-primary" style="margin-top: 16px" onclick="switchSection('challenge')">去挑战</button>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('learnContent').innerHTML = `
+        <div class="learning-word fade-in">
+          <div class="word-with-audio">
+            <span class="word-display">${word.word}</span>
+            ${getAudioButton(word.word)}
+          </div>
+          <div class="word-phonetic">${word.phonetic}</div>
+          <div class="word-meaning">${word.pos} ${word.meaning}</div>
+
+          ${getWordImageHTML(word.word)}
+
+          <div class="word-examples">
+            <div class="example-label">职场例句</div>
+            ${word.examples.map((ex, index) => getExampleWithImageHTML(ex, word.word, index)).join('')}
+          </div>
+
+          <div class="word-actions">
+            <button class="btn btn-secondary" onclick="markWordStatus('weak')">还不熟</button>
+            <button class="btn btn-secondary" onclick="markWordStatus('learning')">学习中</button>
+            <button class="btn btn-success" onclick="markWordStatus('mastered')">已掌握</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function markWordStatus(status) {
+      const word = STATE.learning.currentWord;
+      if (!word) return;
+
+      if (status === 'mastered') {
+        if (!STATE.user.wordsMastered.includes(word.word)) {
+          STATE.user.wordsMastered.push(word.word);
+        }
+        STATE.user.wordsWeak = STATE.user.wordsWeak.filter(w => w !== word.word);
+      } else if (status === 'weak') {
+        if (!STATE.user.wordsWeak.includes(word.word)) {
+          STATE.user.wordsWeak.push(word.word);
+        }
+      }
+
+      if (!STATE.user.wordsLearned.includes(word.word)) {
+        STATE.user.wordsLearned.push(word.word);
+      }
+
+      saveUserData();
+
+      // Move to next word
+      const currentIndex = STATE.learning.queue.findIndex(w => w.word === word.word);
+      STATE.learning.queue.splice(currentIndex, 1);
+      STATE.learning.currentWord = STATE.learning.queue[0];
+      showLearningWord();
+    }
+
+    // ==================== CHALLENGE MODULE ====================
+    function startChallenge() {
+      document.getElementById('challengeIntro').style.display = 'none';
+      document.getElementById('challengeArea').style.display = 'block';
+
+      // Generate challenge questions
+      const allWords = [
+        ...VOCABULARY.band5,
+        ...VOCABULARY.band6,
+        ...VOCABULARY.band7,
+        ...VOCABULARY.band8
+      ];
+
+      const questions = [];
+      const shuffled = allWords.sort(() => Math.random() - 0.5).slice(0, 10);
+
+      shuffled.forEach(word => {
+        const type = Math.floor(Math.random() * 3);
+        if (type === 0) {
+          questions.push({
+            type: 'context',
+            word: word.word,
+            context: word.examples[0].replace(new RegExp(word.word, 'gi'), '______'),
+            options: generateOptions(word, allWords),
+            correct: word.meaning
+          });
+        } else if (type === 1) {
+          questions.push({
+            type: 'reverse',
+            meaning: word.meaning,
+            options: generateWordOptions(word, allWords),
+            correct: word.word
+          });
+        } else {
+          // Error detection - create a wrong usage
+          const wrongWord = allWords.find(w => w.word !== word.word);
+          questions.push({
+            type: 'error',
+            sentence: word.examples[0],
+            word: word.word,
+            meaning: word.meaning,
+            options: ['用法正确', '用法错误'],
+            correct: '用法正确'
+          });
+        }
+      });
+
+      STATE.challenge = {
+        active: true,
+        questions,
+        currentIndex: 0,
+        score: 0,
+        answers: []
+      };
+
+      showChallengeQuestion();
+    }
+
+    function showChallengeQuestion() {
+      const q = STATE.challenge.questions[STATE.challenge.currentIndex];
+      const container = document.getElementById('challengeArea');
+
+      let html = `
+        <div class="challenge-header">
+          <div class="challenge-info">
+            <span class="challenge-badge">挑战模式</span>
+            <span class="challenge-score">第 ${STATE.challenge.currentIndex + 1} / ${STATE.challenge.questions.length} 题</span>
+          </div>
+          <span class="timer">得分: ${STATE.challenge.score}</span>
+        </div>
+        <div class="question-card fade-in">
+      `;
+
+      if (q.type === 'context') {
+        // Get the original word from the context (find it in vocabulary)
+        const contextWord = q.word || '';
+        const sentenceImageUrl = ImageManager.getSentenceImage(q.context.replace('______', contextWord), STATE.challenge.currentIndex, 400, 140);
+        html += `
+          <div class="question-type">语境填空</div>
+          <img src="${sentenceImageUrl}" alt="Context" class="question-image" onerror="this.style.display='none'">
+          <div class="question-context">
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <span style="flex: 1;">${q.context}</span>
+              ${getAudioButton(q.context.replace('______', contextWord), 'small')}
+            </div>
+          </div>
+          <div class="question-prompt">选择正确的词义</div>
+          <div class="options-grid">
+            ${q.options.map(opt => `<button class="option-btn" onclick="answerChallenge('${opt.replace(/'/g, "\\'")}')">${opt}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'reverse') {
+        html += `
+          <div class="question-type">词义匹配</div>
+          <div class="question-word" style="font-family: inherit; font-size: 1.5rem;">${q.meaning}</div>
+          <div class="question-prompt">选择对应的英文单词</div>
+          <div class="options-grid">
+            ${q.options.map(opt => `
+              <button class="option-btn" onclick="answerChallenge('${opt}')" style="display: flex; align-items: center; justify-content: space-between;">
+                <span>${opt}</span>
+                <span onclick="event.stopPropagation(); playAudio('${opt}', this.querySelector('.audio-btn') || this);" style="display: inline-flex;">
+                  ${getAudioButton(opt, 'small')}
+                </span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'error') {
+        const sentenceImageUrl = ImageManager.getSentenceImage(q.sentence, STATE.challenge.currentIndex, 400, 140);
+        html += `
+          <div class="question-type">用法判断</div>
+          <img src="${sentenceImageUrl}" alt="Context" class="question-image" onerror="this.style.display='none'">
+          <div class="question-context">
+            <div style="display: flex; align-items: flex-start; gap: 8px;">
+              <span style="flex: 1;">${q.sentence}</span>
+              ${getAudioButton(q.sentence, 'small')}
+            </div>
+          </div>
+          <p style="margin: 16px 0; color: var(--text-muted);">上句中 <strong>${q.word}</strong> ${getAudioButton(q.word, 'small')} 的用法是否正确？</p>
+          <div class="options-grid">
+            ${q.options.map(opt => `<button class="option-btn" onclick="answerChallenge('${opt}')">${opt}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function answerChallenge(selected) {
+      const q = STATE.challenge.questions[STATE.challenge.currentIndex];
+      const correct = selected === q.correct;
+
+      STATE.challenge.answers.push({ question: q, answer: selected, correct });
+      if (correct) STATE.challenge.score++;
+
+      // Visual feedback
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.correct) btn.classList.add('correct');
+        if (btn.textContent === selected && !correct) btn.classList.add('wrong');
+      });
+
+      // Show feedback for wrong answers
+      if (!correct) {
+        const feedbackHtml = `
+          <div class="feedback-card fade-in">
+            <div class="feedback-title">答案解析</div>
+            <div class="feedback-content">
+              正确答案: <strong>${q.correct}</strong>
+              ${q.word ? `<br>单词: ${q.word}` : ''}
+              ${q.meaning ? `<br>含义: ${q.meaning}` : ''}
+            </div>
+          </div>
+        `;
+        document.getElementById('challengeArea').insertAdjacentHTML('beforeend', feedbackHtml);
+      }
+
+      setTimeout(() => {
+        STATE.challenge.currentIndex++;
+        if (STATE.challenge.currentIndex >= STATE.challenge.questions.length) {
+          showChallengeResult();
+        } else {
+          showChallengeQuestion();
+        }
+      }, correct ? 800 : 2000);
+    }
+
+    function showChallengeResult() {
+      document.getElementById('challengeArea').style.display = 'none';
+      document.getElementById('challengeResult').style.display = 'block';
+
+      const accuracy = STATE.challenge.score / STATE.challenge.questions.length;
+      const passed = accuracy >= 0.6;
+
+      // Update user stats
+      if (STATE.user) {
+        STATE.user.challengesCompleted++;
+        STATE.user.challengeAccuracy.push(Math.round(accuracy * 100));
+        saveUserData();
+      }
+
+      document.getElementById('challengeResult').innerHTML = `
+        <div class="result-card fade-in">
+          <div class="card-header" style="text-align: center;">
+            <h2 class="card-title">${passed ? '挑战成功！' : '继续加油'}</h2>
+            <p class="card-subtitle">${passed ? '你已展现出扎实的词汇基础' : '差距不大，针对性复习后再战'}</p>
+          </div>
+
+          <div class="result-score">${STATE.challenge.score}/${STATE.challenge.questions.length}</div>
+          <div class="result-range">正确率: ${Math.round(accuracy * 100)}%</div>
+
+          <div class="result-breakdown">
+            <div class="breakdown-item">
+              <div class="breakdown-label">正确题数</div>
+              <div class="breakdown-value">${STATE.challenge.score}</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">错误题数</div>
+              <div class="breakdown-value">${STATE.challenge.questions.length - STATE.challenge.score}</div>
+            </div>
+            <div class="breakdown-item">
+              <div class="breakdown-label">通过标准</div>
+              <div class="breakdown-value">60%</div>
+            </div>
+          </div>
+
+          ${!passed ? `
+          <div class="feedback-card">
+            <div class="feedback-title">提升建议</div>
+            <div class="feedback-content">
+              你的主要提升空间在于词汇精度和语境理解。建议回顾错题中的单词，关注它们在职场语境中的实际用法。
+            </div>
+            <div class="feedback-action">
+              <button class="btn btn-secondary" onclick="switchSection('learn')">复习相关词汇</button>
+            </div>
+          </div>
+          ` : ''}
+
+          <div style="margin-top: 32px; text-align: center; display: flex; gap: 12px; justify-content: center;">
+            <button class="btn btn-secondary" onclick="resetChallenge()">返回</button>
+            <button class="btn btn-primary" onclick="resetChallenge(); startChallenge();">再次挑战</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetChallenge() {
+      document.getElementById('challengeIntro').style.display = 'block';
+      document.getElementById('challengeArea').style.display = 'none';
+      document.getElementById('challengeResult').style.display = 'none';
+      updateChallengeStats();
+    }
+
+    function updateChallengeStats() {
+      if (!STATE.user) return;
+      document.getElementById('challengeCount').textContent = STATE.user.challengesCompleted;
+      if (STATE.user.challengeAccuracy.length > 0) {
+        const avg = STATE.user.challengeAccuracy.reduce((a, b) => a + b, 0) / STATE.user.challengeAccuracy.length;
+        document.getElementById('challengeAccuracy').textContent = Math.round(avg) + '%';
+      }
+    }
+
+    // ==================== DASHBOARD ====================
+    function updateDashboard() {
+      if (!STATE.user) return;
+
+      document.getElementById('statVocab').textContent = STATE.user.vocabEstimate?.toLocaleString() || '-';
+      document.getElementById('statLearned').textContent = STATE.user.wordsLearned?.length || 0;
+      document.getElementById('statMastered').textContent = STATE.user.wordsMastered?.length || 0;
+      document.getElementById('statStreak').textContent = STATE.user.streak || 0;
+
+      if (STATE.user.capabilities) {
+        document.getElementById('capEmail').style.width = STATE.user.capabilities.email + '%';
+        document.getElementById('capMeeting').style.width = STATE.user.capabilities.meeting + '%';
+        document.getElementById('capReport').style.width = STATE.user.capabilities.report + '%';
+        document.getElementById('capPrecision').style.width = STATE.user.capabilities.precision + '%';
+      }
+    }
+
+    // ==================== WORD BANK ====================
+    function updateWordBank() {
+      if (!STATE.user || STATE.user.wordsLearned.length === 0) return;
+
+      const allWords = [
+        ...VOCABULARY.band5,
+        ...VOCABULARY.band6,
+        ...VOCABULARY.band7,
+        ...VOCABULARY.band8
+      ];
+
+      let html = '';
+      STATE.user.wordsLearned.forEach(wordText => {
+        const word = allWords.find(w => w.word === wordText);
+        if (!word) return;
+
+        let status = 'learning';
+        let statusText = '学习中';
+        if (STATE.user.wordsMastered.includes(wordText)) {
+          status = 'stable';
+          statusText = '已掌握';
+        } else if (STATE.user.wordsWeak.includes(wordText)) {
+          status = 'weak';
+          statusText = '需巩固';
+        }
+
+        html += `
+          <div class="word-list-item">
+            <div class="word-info" style="display: flex; align-items: center; gap: 12px;">
+              ${getAudioButton(word.word, 'small')}
+              <span class="word-text">${word.word}</span>
+              <span class="word-def">${word.meaning}</span>
+            </div>
+            <span class="word-status ${status}">${statusText}</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('wordList').innerHTML = html || '<div class="empty-state"><p>暂无学习记录</p></div>';
+    }
+
+    // ==================== UI UPDATE ====================
+    function updateUI() {
+      if (STATE.user?.assessed) {
+        document.getElementById('welcomeScreen').innerHTML = `
+          <div class="welcome-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h1 class="welcome-title">欢迎回来</h1>
+          <p class="welcome-desc">你的词汇量估算: ${STATE.user.vocabEstimate.toLocaleString()} (Band ${STATE.user.band})</p>
+          <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+            <button class="btn btn-primary" onclick="switchSection('learn')">继续学习</button>
+            <button class="btn btn-secondary" onclick="switchSection('challenge')">开始挑战</button>
+          </div>
+          <p style="margin-top: 24px; color: var(--text-muted); font-size: 0.9rem;">
+            <a href="#" onclick="resetAssessment()" style="color: var(--accent);">重新评估</a>
+          </p>
+        `;
+        updateChallengeStats();
+        updateDashboard();
+      }
+    }
+
+    function resetAssessment() {
+      if (confirm('重新评估将清除现有学习记录，确定继续吗？')) {
+        localStorage.removeItem('vocabpro_user');
+        STATE.user = null;
+        location.reload();
+      }
+    }
+
+    // ==================== INIT ====================
+    loadUserData();
+  </script>
+</body>
+</html>
